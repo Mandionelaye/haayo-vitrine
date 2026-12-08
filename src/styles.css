@@ -1,0 +1,141 @@
+/*
+ * Entrée Tailwind v4 : la configuration vit ici (pas de tailwind.config.js).
+ * Garder tous les @import en tête. Les polices web se chargent par <link> dans
+ * src/routes/__root.tsx, jamais par @import d'une URL distante.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Thème Haayo : mêmes couleurs et même police que les applications HaaYo et
+ * Haayo-Lite (HaaYo/tailwind.config.ts, Haayo-Lite/src/global.css, Desing.md).
+ *   navy        #00173b  primary des apps
+ *   navy-2      #0f2c59  primary-container
+ *   brand-red   #FF073A  secondary (actions)
+ *   brand-blue  #0F70C0  bleu du logo
+ *   brand-green #00ab59  tertiary (succès, confirmé)
+ */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-brand-red: var(--brand-red);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-green: var(--brand-green);
+  --color-surface: var(--surface);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  --radius: 1rem;
+  --navy: #00173b;
+  --navy-2: #0f2c59;
+  --navy-foreground: #ffffff;
+  --brand-red: #ff073a;
+  --brand-blue: #0f70c0;
+  --brand-green: #00ab59;
+  --surface: #f3f4f5;
+  --background: #ffffff;
+  --foreground: #191c1d;
+  --primary: #ff073a;
+  --primary-foreground: #ffffff;
+  --muted: #f3f4f5;
+  --muted-foreground: #44474f;
+  --accent: #d8e2ff;
+  --accent-foreground: #00173b;
+  --border: #e1e3e4;
+  --input: #c4c6d0;
+  --ring: #0f70c0;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+html { scroll-behavior: smooth; }
+body { overflow-x: clip; }
+section[id] { scroll-margin-top: 5rem; }
+
+/* Pression des boutons : retour immédiat. */
+@utility press {
+  transition: transform 160ms var(--ease-out-strong);
+  &:active { transform: scale(0.97); }
+}
+
+@keyframes float-y { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+@utility animate-float { animation: float-y 6s ease-in-out infinite; }
+
+@keyframes dash { to { stroke-dashoffset: -40; } }
+@utility animate-dash { animation: dash 2.5s linear infinite; }
+
+/*
+ * Entrée du Hero, une seule fois au chargement : petit déplacement (8 px),
+ * courbe ease-out forte, cascade de 60 ms. Le visuel monte un peu plus loin,
+ * plus lentement, pour donner de la profondeur sans effet gadget.
+ */
+@keyframes hero-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@utility hero-in { animation: hero-in 600ms var(--ease-out-strong) both; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@utility hero-rise { animation: hero-rise 900ms var(--ease-out-strong) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Défilement continu des témoignages (mis en pause au survol). */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@utility animate-marquee { animation: marquee 70s linear infinite; }
+
+/* Tracé progressif des routes de la carte, déclenché par Reveal. */
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.route-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-visible .route-draw { animation: draw 1.6s var(--ease-in-out-strong) both; }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease-out-strong), transform .7s var(--ease-out-strong); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-float, .animate-dash, .animate-marquee { animation: none; }
+  /* Mouvement réduit : on garde un simple fondu, sans déplacement. */
+  .hero-in, .hero-rise { animation: fade-in 300ms ease both; }
+  .route-draw, .is-visible .route-draw { animation: none; stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}
